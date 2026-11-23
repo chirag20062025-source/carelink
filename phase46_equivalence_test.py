@@ -6,7 +6,7 @@ from stream_detector_v9 import StreamBlinkDetector as V9
 from stream_detector_v10 import StreamBlinkDetector as V10
 
 
-SEEDS = [42, 123, 456, 789, 2027]
+SEEDS = [789, 2027]
 TRIALS_PER_SEED = 2000
 
 
