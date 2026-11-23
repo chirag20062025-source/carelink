@@ -1,4 +1,6 @@
 
+import time
+
 OPTIONS = [
     "HELP",
     "WATER",
@@ -8,34 +10,65 @@ OPTIONS = [
     "TOO HOT / COLD",
     "TURN ME",
     "YES",
-    "NO"
+    "NO",
 ]
+
+CONFIRM_TIMEOUT = 10.0
 
 
 class PatientMenu:
     def __init__(self):
         self.index = 0
         self.pending_selection = None
+        self.pending_since = None
 
     def current_option(self):
         if self.pending_selection is not None:
             return f"CONFIRM: {self.pending_selection}?"
         return OPTIONS[self.index]
 
+    def check_timeout(self):
+        if self.pending_selection is None:
+            return False
+
+        elapsed = time.monotonic() - self.pending_since
+
+        if elapsed >= CONFIRM_TIMEOUT:
+            print(
+                "Confirmation timed out:",
+                self.pending_selection
+            )
+            self.pending_selection = None
+            self.pending_since = None
+            return True
+
+        return False
+
     def handle_gesture(self, gesture):
+        # Check expiry before processing a new command.
+        # A late NEXT must not confirm an expired request.
+        if self.check_timeout():
+            return None
+
         if gesture not in ("NEXT", "SELECT"):
             return None
 
         if self.pending_selection is not None:
+
             if gesture == "SELECT":
-                print("Selection cancelled:",
-                      self.pending_selection)
+                print(
+                    "Selection cancelled:",
+                    self.pending_selection
+                )
                 self.pending_selection = None
+                self.pending_since = None
                 return None
 
             if gesture == "NEXT":
                 selected = self.pending_selection
+
                 self.pending_selection = None
+                self.pending_since = None
                 self.index = 0
 
                 print("\nMESSAGE CONFIRMED:", selected)
@@ -43,8 +76,8 @@ class PatientMenu:
                     "Caregiver notification (simulation):",
                     selected
                 )
-                print("Menu reset to:",
-                      self.current_option())
+                print("Menu reset to:", self.current_option())
+
                 return selected
 
         if gesture == "NEXT":
@@ -53,33 +86,10 @@ class PatientMenu:
 
         elif gesture == "SELECT":
             self.pending_selection = self.current_option()
-            print("Awaiting confirmation:",
-                  self.pending_selection)
+            self.pending_since = time.monotonic()
+            print(
+                "Awaiting confirmation:",
+                self.pending_selection
+            )
 
         return None
-
-
-if __name__ == "__main__":
-    menu = PatientMenu()
-
-    print("\n===== CARELINK MENU TEST =====")
-    print("D = NEXT")
-    print("F = SELECT")
-    print("Q = Quit")
-
-    while True:
-        print("\nCurrent:", menu.current_option())
-
-        command = input(
-            "Enter gesture (D/F/Q): "
-        ).strip().lower()
-
-        if command == "d":
-            menu.handle_gesture("NEXT")
-        elif command == "f":
-            menu.handle_gesture("SELECT")
-        elif command == "q":
-            print("CareLink closed.")
-            break
-        else:
-            print("Invalid command.")

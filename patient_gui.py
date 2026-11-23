@@ -9,8 +9,8 @@ from simulator import t, signal, FS
 class CareLinkApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("CareLink - Patient Communication")
-        self.root.geometry("900x650")
+        self.root.title("CareLink - Live Blink Simulation")
+        self.root.geometry("900x600")
         self.root.configure(bg="#101827")
 
         self.menu = PatientMenu()
@@ -30,7 +30,7 @@ class CareLinkApp:
 
         tk.Label(
             root,
-            text="Blink-Based Patient Communication",
+            text="Streaming Blink Communication",
             font=("Arial", 16),
             fg="#94A3B8",
             bg="#101827"
@@ -44,85 +44,69 @@ class CareLinkApp:
             bg="#101827",
             wraplength=800
         )
-        self.option_label.pack(expand=True)
+        self.option_label.pack(pady=35)
 
         self.status_label = tk.Label(
             root,
-            text="Ready to start",
-            font=("Arial", 17),
-            fg="white",
+            text="Ready",
+            font=("Arial", 16),
+            fg="#FACC15",
             bg="#101827"
         )
-        self.status_label.pack(pady=15)
+        self.status_label.pack(pady=10)
 
         self.message_label = tk.Label(
             root,
-            text="",
-            font=("Arial", 22, "bold"),
-            fg="#34D399",
+            text="No request confirmed",
+            font=("Arial", 17),
+            fg="#22C55E",
             bg="#101827"
         )
         self.message_label.pack(pady=10)
 
         self.start_button = tk.Button(
             root,
-            text="START STREAMING SIMULATION",
-            command=self.start_simulation,
-            font=("Arial", 14, "bold"),
-            bg="#2563EB",
-            fg="white",
-            padx=20,
-            pady=12
+            text="Start Simulation",
+            font=("Arial", 14),
+            command=self.start_simulation
         )
-        self.start_button.pack(pady=12)
+        self.start_button.pack(pady=10)
 
         self.reset_button = tk.Button(
             root,
-            text="RESET TEST",
-            command=self.reset_test,
-            font=("Arial", 12),
-            bg="#475569",
-            fg="white",
-            padx=15,
-            pady=8
+            text="Reset",
+            font=("Arial", 14),
+            command=self.reset_test
         )
         self.reset_button.pack(pady=5)
 
         self.instructions_label = tk.Label(
             root,
-            text="D = NEXT | F = SELECT",
-            font=("Arial", 12),
-            fg="#FBBF24",
-            bg="#101827"
-        )
-        self.instructions_label.pack(pady=10)
-
-        tk.Label(
-            root,
-            text="Keyboard controls are for testing only"
-                 " | ESC = Exit",
-            font=("Arial", 11),
+            text="",
+            font=("Arial", 13),
             fg="#94A3B8",
             bg="#101827"
-        ).pack(pady=5)
+        )
+        self.instructions_label.pack(pady=15)
 
-        root.bind("<d>", self.keyboard_next)
-        root.bind("<D>", self.keyboard_next)
-        root.bind("<f>", self.keyboard_select)
-        root.bind("<F>", self.keyboard_select)
-        root.bind("<Escape>", lambda event: root.destroy())
+        self.root.bind("<KeyPress-d>", self.keyboard_next)
+        self.root.bind("<KeyPress-f>", self.keyboard_select)
+        self.root.bind("<Escape>", lambda event: self.root.destroy())
 
         self.update_instructions()
 
+        # PHASE 42: Start automatic timeout monitoring
+        self.timeout_job = self.root.after(
+            100, self.check_confirmation_timeout
+        )
+
     def update_instructions(self):
         if self.menu.pending_selection is not None:
-            self.instructions_label.config(
-                text="CONFIRMATION: D = Confirm | F = Cancel"
-            )
+            text = "CONFIRMATION: D = Confirm | F = Cancel"
         else:
-            self.instructions_label.config(
-                text="MENU: D = Next | F = Select"
-            )
+            text = "MENU: D = Next | F = Select"
+
+        self.instructions_label.config(text=text)
 
     def keyboard_next(self, event=None):
         if not self.running:
@@ -131,6 +115,77 @@ class CareLinkApp:
     def keyboard_select(self, event=None):
         if not self.running:
             self.apply_gesture("SELECT")
+
+    def check_confirmation_timeout(self):
+        if self.menu.check_timeout():
+            self.option_label.config(
+                text=self.menu.current_option()
+            )
+            self.status_label.config(
+                text="Confirmation timed out"
+            )
+            self.message_label.config(
+                text="Request cancelled automatically"
+            )
+            self.update_instructions()
+
+        self.timeout_job = self.root.after(
+            100, self.check_confirmation_timeout
+        )
+
+    def apply_gesture(self, gesture):
+        was_pending = self.menu.pending_selection is not None
+
+        # Detect expiry before handling the incoming gesture.
+        if self.menu.check_timeout():
+            was_pending = False
+            self.status_label.config(
+                text="Confirmation timed out"
+            )
+            self.message_label.config(
+                text="Request cancelled automatically"
+            )
+            self.option_label.config(
+                text=self.menu.current_option()
+            )
+            self.update_instructions()
+            return
+
+        selected = self.menu.handle_gesture(gesture)
+
+        self.option_label.config(
+            text=self.menu.current_option()
+        )
+        self.update_instructions()
+
+        if selected is not None:
+            self.status_label.config(
+                text="Patient request confirmed"
+            )
+            self.message_label.config(
+                text=f"CONFIRMED: {selected}"
+            )
+
+        elif was_pending and gesture == "SELECT":
+            self.status_label.config(
+                text="Selection cancelled"
+            )
+            self.message_label.config(
+                text="Request cancelled"
+            )
+
+        elif self.menu.pending_selection is not None:
+            self.status_label.config(
+                text="D = Confirm | F = Cancel"
+            )
+            self.message_label.config(
+                text="Awaiting confirmation"
+            )
+
+        elif gesture == "NEXT":
+            self.status_label.config(
+                text="NEXT detected"
+            )
 
     def reset_test(self):
         self.running = False
@@ -146,46 +201,33 @@ class CareLinkApp:
         self.option_label.config(
             text=self.menu.current_option()
         )
-        self.status_label.config(text="Test reset")
-        self.message_label.config(text="")
+        self.status_label.config(text="Ready")
+        self.message_label.config(
+            text="No request confirmed"
+        )
         self.start_button.config(state="normal")
-
         self.update_instructions()
 
     def start_simulation(self):
-        if self.running:
-            return
-
         if self.menu.pending_selection is not None:
             self.status_label.config(
-                text="Confirm or cancel pending request first"
+                text="Confirm or cancel the pending request first"
             )
             return
 
-        self.detector = StreamBlinkDetector(FS)
-        self.menu = PatientMenu()
-        self.sample_index = 0
+        self.reset_test()
         self.running = True
-
-        self.option_label.config(
-            text=self.menu.current_option()
-        )
-        self.status_label.config(
-            text="Streaming samples..."
-        )
-        self.message_label.config(text="")
         self.start_button.config(state="disabled")
-
-        self.update_instructions()
+        self.status_label.config(
+            text="Streaming simulated blink signal"
+        )
         self.process_next_sample()
 
     def process_next_sample(self):
         if not self.running:
             return
 
-        batch_size = 10
-
-        for _ in range(batch_size):
+        for _ in range(10):
             if self.sample_index >= len(signal):
                 self.finish_simulation()
                 return
@@ -197,76 +239,22 @@ class CareLinkApp:
                 value, current_time
             )
 
-            if gesture:
+            if gesture is not None:
                 self.apply_gesture(gesture)
 
             self.sample_index += 1
 
-        delay_ms = round(batch_size / FS * 1000)
-
         self.job = self.root.after(
-            delay_ms, self.process_next_sample
+            50, self.process_next_sample
         )
-
-    def apply_gesture(self, gesture):
-        was_pending = (
-            self.menu.pending_selection is not None
-        )
-
-        selected = self.menu.handle_gesture(gesture)
-
-        self.option_label.config(
-            text=self.menu.current_option()
-        )
-
-        if selected is not None:
-            self.status_label.config(
-                text="Patient request confirmed"
-            )
-            self.message_label.config(
-                text=f"CONFIRMED: {selected}",
-                fg="#34D399"
-            )
-
-        elif was_pending and gesture == "SELECT":
-            self.status_label.config(
-                text="Selection cancelled"
-            )
-            self.message_label.config(
-                text="Request cancelled",
-                fg="#FBBF24"
-            )
-
-        elif self.menu.pending_selection is not None:
-            self.status_label.config(
-                text="D = Confirm | F = Cancel"
-            )
-            self.message_label.config(
-                text="Awaiting confirmation",
-                fg="#FBBF24"
-            )
-
-        elif gesture == "NEXT":
-            self.status_label.config(
-                text="NEXT detected"
-            )
-            self.message_label.config(text="")
-
-        self.update_instructions()
 
     def finish_simulation(self):
         self.running = False
         self.job = None
         self.start_button.config(state="normal")
-
-        if self.menu.pending_selection is not None:
-            self.status_label.config(
-                text="Simulation complete - confirmation pending"
-            )
-        else:
-            self.status_label.config(
-                text="Simulation complete"
-            )
+        self.status_label.config(
+            text="Simulation completed"
+        )
 
 
 if __name__ == "__main__":
