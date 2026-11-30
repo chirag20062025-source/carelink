@@ -189,14 +189,17 @@ function animateTrace(gesture) {
   graphFrame = requestAnimationFrame(frame);
 }
 
+let confirmed = false;
+
 function applyGesture(gesture) {
   menu[index].removeAttribute("aria-current");
   if (gesture === "double") {
-    index = (index + 1) % menu.length;
+    index = confirmed ? 0 : (index + 1) % menu.length;
+    confirmed = false;
     status.textContent = `${menu[index].textContent} is current. ${menu[(index + 1) % menu.length].textContent} is next.`;
   } else {
-    status.textContent = `${menu[index].textContent} confirmed in the simulation. Menu returned to HELP.`;
-    index = 0;
+    status.textContent = `${menu[index].textContent} confirmed in the simulation. Double blink to return to HELP.`;
+    confirmed = true;
   }
   menu[index].setAttribute("aria-current", "true");
   animateTrace(gesture);
