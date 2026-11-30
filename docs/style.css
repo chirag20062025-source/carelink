@@ -135,6 +135,12 @@ footer p { color: var(--muted); }
   overflow: hidden; background: var(--paper); color: var(--ink); pointer-events: none;
 }
 .has-entrance .entrance[hidden] { display: none; }
+.scroll-cue {
+  position: absolute;
+  bottom: max(8vh, env(safe-area-inset-bottom));
+  color: var(--muted);
+  font: 500 1rem/1.5 "Segoe UI", sans-serif;
+}
 .entrance span {
   font: 500 clamp(4rem, 15vw, 17rem)/1 Georgia, serif;
   letter-spacing: -.065em; transform-origin: 50% 50%;
