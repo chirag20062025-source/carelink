@@ -1,6 +1,6 @@
 function setupEntrance() {
   const cover = document.querySelector('.entrance');
-  const title = cover.firstElementChild;
+  const homepage = document.querySelector('.homepage-content');
   const spacer = document.querySelector('.entrance-space');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   document.documentElement.classList.add('has-entrance');
@@ -10,7 +10,8 @@ function setupEntrance() {
     const progress = Math.min(1, Math.max(0, scrollY / spacer.offsetHeight));
     cover.hidden = progress >= 1;
     cover.style.opacity = Math.min(1, (1 - progress) / 0.36);
-    title.style.transform = motion.matches ? 'none' : 'scale(' + Math.pow(26, progress) + ')';
+    cover.style.setProperty('--cutout-scale', motion.matches ? 1 : Math.pow(26, progress));
+    homepage.style.transform = progress >= 1 ? '' : 'translateY(' + (scrollY - spacer.offsetHeight) + 'px)';
   }
   function schedule() {
     if (!pending) {

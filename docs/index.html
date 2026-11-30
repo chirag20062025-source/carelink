@@ -11,7 +11,18 @@
 </head>
 <body>
   <div class="entrance-space" aria-hidden="true"></div>
-  <div class="entrance" aria-hidden="true"><span>CareLink</span><small class="scroll-cue">Scroll down</small></div>
+  <div class="entrance" aria-hidden="true">
+    <svg class="entrance-mask" width="100%" height="100%" focusable="false">
+      <defs><mask id="title-cutout" x="0" y="0" width="100%" height="100%" maskUnits="userSpaceOnUse">
+        <rect width="100%" height="100%" fill="white"/>
+        <text class="cutout-type" x="50%" y="50%" text-anchor="middle" dy=".33em" fill="black">CareLink</text>
+      </mask></defs>
+      <rect width="100%" height="100%" fill="var(--paper)" mask="url(#title-cutout)"/>
+      <text class="cutout-type" x="50%" y="50%" text-anchor="middle" dy=".33em" fill="none" stroke="#70695f" stroke-opacity=".55" stroke-width=".8">CareLink</text>
+    </svg>
+    <small class="scroll-cue">Scroll down</small>
+  </div>
+  <div class="homepage-content">
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="shell header-row">
@@ -117,5 +128,6 @@
   <footer>
     <div class="shell footer-row"><a href="#top" class="brand"><span class="mark" aria-hidden="true"><span class="mark-bridge"></span><span class="mark-sensor"></span></span>CareLink</a><p>Assistive communication prototype</p><a href="https://github.com/chirag20062025-source/carelink">Project repository</a></div>
   </footer>
+  </div>
 </body>
 </html>

@@ -132,7 +132,7 @@ footer p { color: var(--muted); }
 .has-entrance .entrance-space { display: block; height: 100vh; height: 100svh; }
 .has-entrance .entrance {
   display: grid; place-items: center; position: fixed; inset: 0; z-index: 10000;
-  overflow: hidden; background: var(--paper); color: var(--ink); pointer-events: none;
+  overflow: hidden; touch-action: pan-y pinch-zoom;
 }
 .has-entrance .entrance[hidden] { display: none; }
 .scroll-cue {
@@ -141,7 +141,9 @@ footer p { color: var(--muted); }
   color: var(--muted);
   font: 500 1rem/1.5 "Segoe UI", sans-serif;
 }
-.entrance span {
+.entrance-mask { position: absolute; inset: 0; }
+.cutout-type {
   font: 500 clamp(4rem, 15vw, 17rem)/1 Georgia, serif;
-  letter-spacing: -.065em; transform-origin: 50% 50%;
+  letter-spacing: -.065em; transform-box: view-box; transform-origin: center;
+  transform: scale(var(--cutout-scale, 1));
 }
