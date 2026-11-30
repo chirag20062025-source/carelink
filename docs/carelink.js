@@ -1,3 +1,37 @@
+function setupEntrance() {
+  const cover = document.querySelector('.entrance');
+  const title = cover.firstElementChild;
+  const spacer = document.querySelector('.entrance-space');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  document.documentElement.classList.add('has-entrance');
+  let pending = false;
+  function paint() {
+    pending = false;
+    const progress = Math.min(1, Math.max(0, scrollY / spacer.offsetHeight));
+    cover.hidden = progress >= 1;
+    cover.style.opacity = Math.min(1, (1 - progress) / 0.36);
+    title.style.transform = motion.matches ? 'none' : 'scale(' + Math.pow(26, progress) + ')';
+  }
+  function schedule() {
+    if (!pending) {
+      pending = true;
+      requestAnimationFrame(paint);
+    }
+  }
+  paint();
+  addEventListener('scroll', schedule, {passive:true});
+  addEventListener('resize', schedule);
+  addEventListener('pageshow', schedule);
+  motion.addEventListener('change', schedule);
+  document.addEventListener('focusin', event => {
+    if (!cover.hidden && event.target.closest('a, button, summary, input, select')) {
+      window.scrollTo({top: Math.max(scrollY, spacer.offsetHeight), behavior:'instant'});
+      paint();
+    }
+  });
+}
+setupEntrance();
+
 "use strict";
 
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -208,32 +242,3 @@ function applyGesture(gesture) {
 document.querySelector("#double").addEventListener("click", () => applyGesture("double"));
 document.querySelector("#fast").addEventListener("click", () => applyGesture("fast"));
 drawTrace();
-
-/* The counter of the headline's o becomes the entrance to the prototype. */
-document.getElementById("enter-prototype").addEventListener("click", async event => {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches || !Element.prototype.animate) return;
-  event.preventDefault();
-  if (document.querySelector(".portal-copy")) return;
-  const letter = document.getElementById("portal-letter");
-  const box = letter.getBoundingClientRect();
-  const style = getComputedStyle(letter);
-  const copy = document.createElement("span");
-  copy.className = "portal-copy";
-  copy.textContent = letter.textContent;
-  copy.setAttribute("aria-hidden", "true");
-  Object.assign(copy.style, {position:"fixed", left:box.left+"px", top:box.top+"px",
-    width:box.width+"px", height:box.height+"px", display:"grid", placeItems:"center",
-    font:style.font, color:style.color, background:"#f3eee4", zIndex:1000, pointerEvents:"none"});
-  document.body.append(copy);
-  try {
-    await copy.animate([{transform:"scale(1)"},{transform:"scale(140)"}],
-      {duration:820,easing:"cubic-bezier(.55,.02,.9,.45)",fill:"forwards"}).finished;
-    location.hash = "prototype";
-    const section = document.getElementById("prototype");
-    section.tabIndex = -1;
-    section.focus({preventScroll:true});
-    section.scrollIntoView({behavior:"instant"});
-    await copy.animate([{opacity:1},{opacity:0}],{duration:200,fill:"forwards"}).finished;
-  } finally { copy.remove(); }
-});

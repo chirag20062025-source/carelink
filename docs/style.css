@@ -127,3 +127,15 @@ footer p { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+.entrance, .entrance-space { display: none; }
+.has-entrance .entrance-space { display: block; height: 100vh; height: 100svh; }
+.has-entrance .entrance {
+  display: grid; place-items: center; position: fixed; inset: 0; z-index: 10000;
+  overflow: hidden; background: var(--paper); color: var(--ink); pointer-events: none;
+}
+.has-entrance .entrance[hidden] { display: none; }
+.entrance span {
+  font: 500 clamp(4rem, 15vw, 17rem)/1 Georgia, serif;
+  letter-spacing: -.065em; transform-origin: 50% 50%;
+}
