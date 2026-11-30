@@ -48,10 +48,32 @@
       </div>
       <figure class="model">
         <div class="model-stage">
-          <canvas id="glasses" width="800" height="560" role="img" aria-label="Animated three-dimensional illustration of the CareLink glasses."></canvas>
-          <button type="button" id="motion" class="motion">Pause rotation</button>
+          <svg id="assembly" viewBox="0 0 720 480" role="img" aria-labelledby="assembly-title" style="display:block;width:100%">
+            <title id="assembly-title">CareLink safety glasses with a wraparound shield, two reflective sensors and wired connections to the ESP32</title>
+            <defs><linearGradient id="shield" x2=".7" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#cfedf1" stop-opacity=".64"/><stop offset=".58" stop-color="#829dab" stop-opacity=".24"/><stop offset="1" stop-color="#daebea" stop-opacity=".52"/></linearGradient></defs>
+            <g id="shield-layer">
+              <path d="M105 213 Q265 239 505 198 L489 261 Q467 295 338 301 Q323 300 316 282 Q307 250 290 260 L268 293 Q260 305 240 303 Q145 298 119 267Z" fill="url(#shield)" stroke="#b9ced2" stroke-width="3"/>
+              <path d="M142 233 Q212 249 265 246" fill="none" stroke="#dbeae8" stroke-width="3"/>
+            </g>
+            <g id="rim-layer" fill="none" stroke-linecap="round">
+              <path d="M108 216 L168 151 Q179 141 203 152 L229 168 M497 202 L547 134 Q556 128 576 143 L596 160" stroke="#121c27" stroke-width="13"/>
+              <path d="M105 211 Q267 241 504 197" stroke="#111b24" stroke-width="19"/>
+              <path d="M105 205 Q267 235 503 191" stroke="#86959c" stroke-width="3"/>
+            </g>
+            <g id="sensor-layer" fill="#15212d" stroke="#9db7c0" stroke-width="2">
+              <rect x="458" y="214" width="28" height="18" rx="4"/><rect x="488" y="201" width="28" height="18" rx="4"/>
+              <g fill="#7ea7b5"><circle cx="466" cy="223" r="3"/><circle cx="478" cy="223" r="3"/><circle cx="496" cy="210" r="3"/><circle cx="508" cy="210" r="3"/></g>
+            </g>
+            <g id="wire-layer" fill="none" stroke-width="3"><path d="M484 220 Q525 226 541 196 T590 171 L623 173" stroke="#d0a074"/><path d="M514 209 Q538 215 550 190 T594 176 L623 178" stroke="#92b7be"/></g>
+            <g id="assembly-labels" opacity="0" fill="#f6f0e6" font-family="Segoe UI, sans-serif" font-size="19">
+              <text x="63" y="81">Upper frame</text><path d="M127 91 L151 120" stroke="#b6aaa0"/>
+              <text x="410" y="61">Wiring to ESP32</text><path d="M549 70 L580 107" stroke="#b6aaa0"/>
+              <text x="427" y="331">Eyelid + reference sensors</text><path d="M521 306 L544 282" stroke="#b6aaa0"/>
+              <text x="87" y="426">Clear wraparound shield</text><path d="M220 400 L234 376" stroke="#b6aaa0"/>
+            </g>
+          </svg>
         </div>
-        <figcaption>Illustration of the glasses and sensor placement</figcaption>
+        <figcaption>Scroll to separate and reassemble the CareLink glasses.</figcaption>
       </figure>
     </section>
 

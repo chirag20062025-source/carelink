@@ -36,130 +36,31 @@ setupEntrance();
 "use strict";
 
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-const glasses = document.querySelector("#glasses");
-const scene = glasses.getContext("2d");
-const motionButton = document.querySelector("#motion");
-let rotating = !motionPreference.matches;
-let animationFrame = 0;
-let elapsed = 0;
-let previousTime = 0;
-
-function lens(side, depth) {
-  return Array.from({ length: 49 }, (_, index) => {
-    const angle = index * Math.PI / 24;
-    const x = Math.cos(angle);
-    const y = Math.sin(angle);
-    return [side * 111 + 91 * Math.sign(x) * Math.abs(x) ** .76,
-      57 * Math.sign(y) * Math.abs(y) ** .79, depth];
-  });
+const assembly = document.querySelector('#assembly');
+const layers = [
+  [document.querySelector('#rim-layer'), 0, -72],
+  [document.querySelector('#shield-layer'), 0, 77],
+  [document.querySelector('#sensor-layer'), 57, 65],
+  [document.querySelector('#wire-layer'), 14, -63]
+];
+const labels = document.querySelector('#assembly-labels');
+function updateAssembly() {
+  const panel = assembly.getBoundingClientRect();
+  const spacer = document.querySelector('.entrance-space');
+  const layoutTop = panel.top + Math.max(0, scrollY - spacer.offsetHeight);
+  const start = spacer.offsetHeight + Math.max(0, layoutTop - innerHeight * 0.64);
+  const distance = Math.max(100, Math.min(layoutTop + panel.height * 0.3, innerHeight * 0.65));
+  const progress = Math.max(0, Math.min(1, (scrollY - start) / distance));
+  const spread = motionPreference.matches ? 1 : Math.sin(Math.PI * progress) ** 2;
+  for (const [layer, x, y] of layers) {
+    layer.setAttribute('transform', 'translate(' + x * spread + ' ' + y * spread + ')');
+  }
+  labels.setAttribute('opacity', Math.max(0, (spread - 0.45) / 0.55));
 }
-
-const lenses = [-1, 1].map(side => ({ side, rim: lens(side, 0), rear: lens(side, 13) }));
-
-function drawGlasses(time) {
-  const yaw = -.28 + .33 * Math.sin(time / 2200);
-  const pitch = -.19 + .075 * Math.cos(time / 2700);
-  const project = ([x, y, z]) => {
-    const horizontal = Math.cos(yaw) * x + Math.sin(yaw) * z;
-    const depth = Math.cos(yaw) * z - Math.sin(yaw) * x;
-    const vertical = Math.cos(pitch) * y - Math.sin(pitch) * depth;
-    const scale = 590 / (590 + Math.cos(pitch) * depth + Math.sin(pitch) * y);
-    return [400 + horizontal * scale, 277 + vertical * scale];
-  };
-  function path(points) {
-    scene.beginPath();
-    points.forEach((point, index) => {
-      const [x, y] = project(point);
-      if (index) scene.lineTo(x, y);
-      else scene.moveTo(x, y);
-    });
-  }
-  function stroke(points, color, width) {
-    path(points);
-    scene.strokeStyle = color;
-    scene.lineWidth = width;
-    scene.stroke();
-  }
-
-  scene.clearRect(0, 0, 800, 560);
-  scene.lineJoin = "round";
-  scene.lineCap = "round";
-  scene.setLineDash([2, 8]);
-  for (const [horizontal, vertical] of [[326, 159], [278, 118]]) {
-    scene.beginPath();
-    scene.ellipse(400, 276, horizontal, vertical, -.23, 0, Math.PI * 2);
-    scene.strokeStyle = "#c6ae7b80";
-    scene.lineWidth = 1;
-    scene.stroke();
-  }
-  scene.setLineDash([]);
-  const orbit = time / 2900;
-  scene.fillStyle = "#dbc398";
-  scene.beginPath();
-  scene.arc(400 + 298 * Math.cos(orbit), 275 + 145 * Math.sin(orbit), 4, 0, Math.PI * 2);
-  scene.fill();
-  const shadow = scene.createRadialGradient(400, 392, 3, 400, 392, 210);
-  shadow.addColorStop(0, "#10192299");
-  shadow.addColorStop(1, "#10192200");
-  scene.save();
-  scene.translate(0, 304);
-  scene.scale(1, .23);
-  scene.fillStyle = shadow;
-  scene.fillRect(150, 180, 500, 425);
-  scene.restore();
-  for (const { side } of lenses) {
-    const arm = [[side * 201, -21, 4], [side * 216, -26, 31],
-      [side * 209, -24, 132], [side * 197, -11, 198], [side * 183, 10, 233]];
-    stroke(arm, "#111820", 18);
-    stroke(arm, "#8d7754", 3);
-  }
-  for (const { side, rim, rear } of lenses) {
-    stroke(rear, "#111b25", 12);
-    path(rim);
-    const glass = scene.createLinearGradient(250, 190, 500, 368);
-    glass.addColorStop(0, "#ebeedb66");
-    glass.addColorStop(.45, "#a9bdc33a");
-    glass.addColorStop(1, "#b49e7220");
-    scene.fillStyle = glass;
-    scene.fill();
-    stroke(rim, "#151f29", 11);
-    stroke(rim, "#b59b6e", 2.3);
-    stroke([[side * 165, -35, -2], [side * 123, -48, -2], [side * 81, -43, -2]], "#f1e2bd72", 2);
-  }
-  const bridge = [[-20, -13, 0], [-10, -23, -3], [0, -26, -5], [10, -23, -3], [20, -13, 0]];
-  stroke(bridge, "#141d27", 12);
-  stroke(bridge, "#bd9b61", 2);
-  for (const x of [-194, 194]) {
-    const [left, top] = project([x, -28, -6]);
-    scene.fillStyle = "#232831";
-    scene.fillRect(left - 9, top - 7, 18, 14);
-    scene.strokeStyle = "#d0ac72";
-    scene.lineWidth = 1;
-    scene.strokeRect(left - 9, top - 7, 18, 14);
-    scene.fillStyle = "#e7cc92";
-    scene.fillRect(left - 3, top - 2, 6, 4);
-  }
-}
-
-function animate(time) {
-  if (previousTime) elapsed += Math.min(time - previousTime, 50);
-  previousTime = time;
-  drawGlasses(elapsed);
-  if (rotating) animationFrame = requestAnimationFrame(animate);
-}
-
-function setRotation(value) {
-  rotating = value;
-  motionButton.textContent = value ? "Pause rotation" : "Play rotation";
-  cancelAnimationFrame(animationFrame);
-  previousTime = 0;
-  if (value) animationFrame = requestAnimationFrame(animate);
-  else drawGlasses(elapsed);
-}
-
-motionButton.addEventListener("click", () => setRotation(!rotating));
-motionPreference.addEventListener("change", event => setRotation(!event.matches));
-setRotation(rotating);
+addEventListener('scroll', updateAssembly, {passive:true});
+addEventListener('resize', updateAssembly);
+motionPreference.addEventListener('change', updateAssembly);
+updateAssembly();
 
 const wave = document.querySelector("#wave");
 const graph = wave.getContext("2d");
